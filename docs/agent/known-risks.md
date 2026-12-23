@@ -109,6 +109,9 @@ Lore now writes campaign-scoped drafts, groups, materialized Actor deliveries, a
 - Firestore v2 migration writes many documents and creates backups. Never run write migration without explicit approval and a backup plan.
 - The convergence branch starts V2 directly, but it is not yet production-cutover ready. Use `docs/agent/v2-default-readiness.md` before deploying it as the main play branch.
 - LocalStorage is the first load path. Browser state can mask seed or Firestore changes during manual testing.
+- `GET /api/aon` depends on the Archives of Nethys search index, which is not a published API. The site has no terms for automated access and nobody there has been asked. It can change or block the route at any time, so treat live lookups as an extra on top of offline data, never as the only source. `AON_LIVE=off` switches the route off.
+- `GET /api/aon` is public: it has no login check. It refuses requests that browsers mark as coming from another website's page, but scripts can call it. Its cache and call ration live in memory per running instance, so on Vercel they are best effort and the CDN cache does most of the work.
+- The `markdown` field of a live Archives of Nethys entry is the site's own markup with custom tags. Do not pass it to `dangerouslySetInnerHTML` or `parseFoundry` as is; convert or sanitize it first.
 
 ## Modernization Opportunities
 

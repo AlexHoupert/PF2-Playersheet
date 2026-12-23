@@ -5,6 +5,7 @@ import { exec } from 'child_process';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs/promises';
+import { aonExpressHandler } from './aon.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT ? Number(process.env.PORT) : 5173;
@@ -49,6 +50,10 @@ async function createServer() {
     app.get('/api/health', (req, res) => {
         res.json({ status: 'ok', server: 'custom-node-server' });
     });
+
+    // Live Archives of Nethys lookups. The hosted app answers the same address
+    // from api/aon.js; both share server/aon.js.
+    app.get('/api/aon', aonExpressHandler);
 
     // --- FILE IO API ---
 

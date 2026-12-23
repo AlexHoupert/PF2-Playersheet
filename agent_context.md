@@ -64,7 +64,8 @@ The root repo is `PF2-Playersheet`; the parent directory is not the git repo.
 - `src/data/`: seed DB and generated compact catalogs/indexes.
 - `ressources/`: source PF2e JSON and assets. Large, mostly input data.
 - `scripts/`: build and migration scripts.
-- `server/`: Express wrapper for dev, resource serving, file APIs, and admin rebuild APIs.
+- `server/`: Express wrapper for dev, resource serving, file APIs, and admin rebuild APIs. `server/aon.js` holds the live Archives of Nethys lookup logic.
+- `api/`: server functions for the hosted (Vercel) app. `api/aon.js` serves `GET /api/aon` there; see `docs/agent/architecture.md`.
 - `tests/`: domain reducer, data-action adapter, selector, broad-write guard, and Firestore v2 normalizer tests.
 
 ## Persistence Summary

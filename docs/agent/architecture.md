@@ -1,6 +1,6 @@
 # Architecture Notes
 
-Last updated: 2026-06-28.
+Last updated: 2026-12-23.
 
 ## Runtime Shape
 
@@ -9,9 +9,24 @@ The app is a single Vite React SPA behind a custom Express server during develop
 - `GET /api/static/*` serves raw files from `ressources/`.
 - `/api/files/*` supports local admin/editor file operations.
 - `/api/admin/rebuild-index/:type` runs catalog build scripts.
+- `GET /api/aon` answers live Archives of Nethys lookups (see below).
 - Vite middleware handles the SPA after API/static routes.
 
 Production build uses `vite build`, then `scripts/copy_ressources_to_dist.js` copies the full `ressources/` tree to `dist/ressources/`. Runtime fetch helpers switch between `/api/static` in dev and `/ressources` in production.
+
+The hosted app is a static build on Vercel. `server/index.js` does not run there, so the dev-only routes above do not exist in production. The one server route that does exist in production is `GET /api/aon`, which Vercel runs as a function from `api/aon.js`.
+
+## Live Archives Of Nethys Lookups
+
+`GET /api/aon` looks things up on Archives of Nethys (2e.aonprd.com) at request time. It exists because the site's search index refuses requests that come from other websites' pages, so the browser cannot ask it directly.
+
+- `server/aon.js` holds all logic and has no dependencies. `server/index.js` mounts it for local dev and `api/aon.js` exposes it as the hosted function. Change behavior in `server/aon.js` only.
+- `?op=search` takes `q` (plain words) and the optional filters `type`, `category`, `tradition`, `rarity` (any of the given values), `trait` (all given values), `level` or `levelMin`/`levelMax`, plus `edition` (`remaster` default, `legacy`, `all`), `sort` (`relevance`, `name`, `level`), `order`, `limit` (max 100), and `offset`. It needs `q` or at least one filter.
+- `?op=entry&id=spell-1530` returns one full entry: the short fields, `text`, `markdown`, and every other field the site holds under `data`.
+- The answer shape is the app's own and does not follow the Foundry pf2e format. `legacyIds` and `remasterIds` on every result name the same content in the other edition.
+- Protection for the site: answers are cached in memory and by the CDN, calls to the site are rationed per running instance, the route pauses when the site reports it is busy, and nothing about the caller is forwarded.
+- Environment: `AON_LIVE=off` switches the route off. `AON_USER_AGENT` optionally sets a User-Agent that identifies the app to the site.
+- Nothing in the UI calls this route yet.
 
 ## React Entry Tree
 
